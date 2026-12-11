@@ -1,0 +1,155 @@
+.docname {Project 2}
+.docdescription {Project 2 CEG6500 - Computer Graphics}
+.doctype {plain}
+.theme {paperwhite} layout:{latex}
+
+.docauthors
+  - Xavier Wattermann
+
+.tableofcontents 
+
+# CEG6500 - Computer Graphics - Project 2 Report 
+## Xavier Wattermann (U00743411 / w001xnw / [wattermann.2@wright.edu](mailto:wattermann.2@wright.edu) ))
+
+## Introduction
+
+This report goes over the Project 2.
+
+The report contains: Introduction (Project Goals & Motivation), Related Work, Methodology, Results, and Conclusions. 
+
+- The code for this project is available on [GitHub](https://github.com/XavierWattermann/project2).
+- A [live demo](https://xavierwattermann.github.io/project2/) of the project is hosted on GitHub Pages.
+
+
+### Project Goals
+
+
+
+### Motivation
+
+Anytime I saw a galaxy photo from NASA's Hubble telescope, the James Webb Space Telescope (or the newly release Nancy Grace Roman Space Telescope) I was impressed with the sheer magnitude that the images provided. However, since it's a 2D image, it's hard to visually understand or graph the true depth - how large the galaxies are compared to each other. I thought a 3D visual to explore these galaxies would help to show the level of depth that is missing from the flat 2D photos. 
+
+When one looks at deep field images, like those produced by NASA's Hubble space telescope (an example is shown below), those flat photos compress ~13 Billion years (the approximate age of the universe) of depth to only be represented in a 2D "projection". An example of this is shown below.  Additionally, galaxies vary dramatically in physical size, which can be lost in the 2D images. While there is a general correlation between galaxy size in the image and how close they are to Earth/HST, this isn't a steadfast rule;  variables (such as the physical size and the expanding universe causing optical illusions) can cause misleading conclusions about an object's actual distance.  
+
+For my visualization, I wanted to be able to use multiple data sets. That way, I could have a schema, so that as long as the dataset confirms to the schema (or is processed / filtered to match the schema requirements), the visualizer could use any dataset. 
+
+
+
+!(75%)[Hubble Space Telescope](assets/hubble.jpg '"*Hubble sees galaxies galore.*"[^1]') {#fig-hubble}
+
+
+
+
+### Background Information* 
+
+[TODO UPDATE THIS SECTION ]
+
+Topics to include:
+ - Red Shift(ing)
+
+[TODO UPDATE THIS SECTION ]
+
+
+## Related Work
+
+Looking at related work, there are a lot of other other visualizers that both NASA themselves have produced, or ones from the community. However a lot of these are tailored for one specific purpose (1 galaxy, 1 solar system, etc). This is largely due to their visualizations being used as an (interactive) learning / educational tool.
+
+| Visualizer | Organization | Link 
+| --- | --- | --- | 
+| Across the Universe: The Hubble Ultra Deep Field | NASA SVS / STScI | https://svs.gsfc.nasa.gov/13904 |  |
+| NASA's Eyes on Exoplanets | NASA JPL | https://eyes.nasa.gov/apps/exo/ | A browser-based, real-time 3D WebGL visualizer connected to the NASA Exoplanet Archive that lets users navigate 3D stellar neighborhoods, inspect confirmed exoplanets, and compare system scales. |
+| OpenSpace | NASA SciAct / AMNH | https://openspaceproject.com/ | Open-source, NASA-funded interactive 3D astrovisualization software capable of scaling smoothly from planetary surfaces out to deep-sky galaxy catalogs and large-scale cosmic web structures. |
+| Hubble Skymap | NASA / Hubble | https://science.nasa.gov/mission/hubble/hubble-skymap/ | An interactive 2D celestial sky viewer allowing users to pan and zoom across the night sky and inspect individual stars, nebulae, and galaxies observed by Hubble. |
+| AstroPix | IPAC / NASA Universe of Learning | https://www.astropix.org/ | 
+
+
+## Methodology
+
+To start, I realized my visualization could only be as strong as the datasets I use. Which is another reason I wanted to be flexible enough to support multiple datasets.
+
+The first dataset I found was  *Ultraviolet Hubble Ultra Deep Field*[^2]. This proved to be a good starting point to base the core functionality around. However, after some general pre-processing, I found a lot of hte dataset fields weren't applicable or necessary for my needs. Because I wanted to be able to support multiple datasets. 
+
+### Part 1 - Technical Implementation - Data Processing and Filtering
+
+My main dataset is the *Ultraviolet Hubble Ultra Deep Field*[^2] (UHUDF), which was captured by the Hubble Space Telescope (HST) across 400 orbits, containing 9.9 thousand "astronomical sources", including galaxies (which is the focus of this visualization).
+
+The dataset (in the form of a `.csv`) included 90+ columns, a lot of which served little purpose for my needs. I used the following key-value pairs:
+
+| Header | Full Name | Type | Description |
+| --- | --- | --- | --- |
+| `ID` | Catalog Identification | Integer | Unique identifier for each galaxy in the catalog (e.g., `UVUDF-20253`). |
+| `RA` | Right Ascension | Float (deg) | Celestial longitude on the sky; defines the horizontal coordinate in the 3D viewing frustum. |
+| `DEC` | Declination | Float (deg) | Celestial latitude on the sky; defines the vertical coordinate in the 3D viewing frustum. |
+| `SPECZ` | Spectroscopic Redshift | Float | High-precision, "ground-truth" cosmological redshift value|
+| `Z_BPZ` | Bayesian Photometric Redshift | Float | Redshift estimated from template-fitting multi-band colors when spectroscopy is unavailable. |
+| `MAG_F775W` | Optical Red AB Magnitude | Float | [Update This] |
+| `FWHM` | Full Width at Half Maximum | Float (px) | [Update This]  |
+| `ELLIPTICITY` | Ellipticity | Float (0-1) | [Update This]  |
+| `THETA` | Position Angle | Float (deg) |[Update This]  |
+| `STAR` | Stellarity Classifier Flag | Integer (0-1); functionally a boolean | [Update This] |
+
+These values are what I used to define the "schema"; the key-value pairs any dataset would need to have in order to be displayed.  
+
+I initially used the `MAG_F775W` variable on the UHUDF dataset to filter the 10,000 galaxies to a 2,000, and used that as test instance. 
+
+
+
+
+## Project Files Explained*
+
+[TODO UPDATE THIS SECTION ]
+
+Project Structure: TBD
+
+ - `pipeline.py`: Used to read in the dataset `.csv`, do pre-processing (filtering) before exporting sanitized csv for use in other python files.
+ - `app.py`: Main script to do the visualization.
+
+[TODO UPDATE THIS SECTION ]
+
+### Tech Stack
+
+- Python
+  - [`plotly`](https://plotly.com/python/) - Main visualization library (supports exporting `.html` representations)
+  - `scipy`, `numpy` - Used for data filtering and other calculations  
+- Docker (currently not being used)
+  - Planned to use for general containerization for easier building & deploying. 
+
+
+## 
+
+
+
+
+### Part 2 - Visualization 
+
+For the actual visualization component of the project, there is where I leveraged the `plotly` library.  Learning plotly was a big focus for this part of project. The next half of the project will be taking what I learned and improving and expanding upon that. 
+
+
+After a few iterations, the below image shows the current visualization, with some of the main improvements & adjustments to make for the final report.
+
+!(75%)[Hubble Space Telescope](assets/draft.png '*Visualization with HUDF dataset (2k galaxies)*') {#fig-draft}
+
+
+[TODO This section]
+
+After doing the first part of the visualization with the one dataset, it became apparent that the need for different sorting (other than just using red-shifting) was required to better see the differences in galaxies.
+
+One approach I used was to implement an algorithm similar to Google's “page rank”, which was previously used as their main way to determine which pages are more “important” than others
+
+## Future Improvements
+
+There are of number of things I could do to improve my project. 
+
+ - Plotly has several templates/themes/visualization styles. I'm not sure how feasible it would be to be able to "hot swap" between these different styles, but exploring what they offer could give a more intuitive visualization.
+
+
+ - Right now the data is pretty tightly coupled / clustered, which I think is fine for the default view. However, comparing the galaxies with contrasting (e.g high vs low) `Z_BPZ` values could be better visualized.
+
+
+
+## Citations & References
+
+[^1]: NASA, ESA, and S. Beckwith (STScI) and the HUDF Team - https://esahubble.org/images/heic0406a/ 
+
+[^2]: Rafelski, M., Teplitz, H. I., Gardner, J. P., et al. (2015). "UVUDF: Ultraviolet Through Near-infrared Catalog and Photometric Redshifts of Galaxies in the Hubble Ultra Deep Field." The Astronomical Journal, 150(31).
+

@@ -1,0 +1,127 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{tabularx}
+\usepackage{microtype}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    urlcolor=blue!70!black,
+    citecolor=blue!70!black
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\color{gray}DeepShift: Cosmic Web PageRank Concept}
+\lhead{\color{gray}CEG6500 Computer Graphics \& Vision}
+\cfoot{\thepage}
+
+\titleformat{\section}{\large\bfseries\color{blue!80!black}}{\thesection}{1em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{black!90}}{\thesubsection}{1em}{}
+
+\tcbset{
+    boxrule=0.8pt,
+    arc=4pt,
+    colback=blue!3!white,
+    colframe=blue!40!black,
+    left=8pt,right=8pt,top=6pt,bottom=6pt
+}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE\bfseries Cosmic PageRank: Network Centrality in 3D Galaxy Visualization}\\[6pt]
+    {\large\bfseries Concept Reference Document \& Mathematical Framework}\\[4pt]
+    {\color{gray}Course: CEG6500 Computer Graphics \& Computer Vision \quad $\bullet$ \quad Author: Xavier Wattermann}
+\end{center}
+\vspace{6pt}
+
+\begin{tcolorbox}[title=\textbf{Executive Summary}]
+In traditional astronomical visualizations, galaxies are rendered as uniform points or sized merely by observed brightness. This concept note outlines a graph-theoretical technique adapting \textbf{Google's PageRank algorithm} and \textbf{network centrality} to 3D cosmic web structures. By constructing a mutual gravitational adjacency graph from 3D comoving coordinates and stellar mass proxies, nodes are dynamically sized by their structural and gravitational dominance within the cosmic network.
+\end{tcolorbox}
+
+\section{The Physical \& Computational Analogy}
+
+In computer science, PageRank measures the importance of web pages based on incoming link topology. In astrophysics and large-scale structure cosmology, galaxies form a hierarchical network (the ``Cosmic Web''):
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{p{3.2cm} p{4.2cm} X}
+\toprule
+\textbf{Web Graph Dimension} & \textbf{Cosmic Web Analogy} & \textbf{Project 2 Implementation} \\
+\midrule
+Web Page / Node & Individual Galaxy & 3D coordinate point $(X, Y, Z)$ \\
+Hyperlink / Edge & Gravitational Filament & Distance-weighted $k$-NN edge \\
+Link Weight & Gravitational Flux ($M_i M_j / r_{ij}^2$) & Mass-proximity kernel $W_{ij}$ \\
+Random Surfer & Mass Flow along Filaments & Markov random walk transition matrix \\
+High PageRank Page & Central Cluster Hub (e.g. M87) & Sized as a prominent, glowing 3D node \\
+Low PageRank Page & Isolated Field Dwarf or Satellite & Small, subtle peripheral node \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Mathematical Formulation}
+
+\subsection{1. 3D Adjacency Graph Construction}
+Given $N$ galaxies with 3D positions $\mathbf{x}_i \in \mathbb{R}^3$ and estimated physical masses $M_i$:
+\begin{enumerate}[noitemsep]
+    \item Compute the spatial $k$-nearest neighbors ($k$-NN, typically $k = 6\text{--}12$) using a 3D KDTree.
+    \item Define directed, distance-weighted edges between neighbor pairs $(i, j)$:
+    \begin{equation}
+    W_{ij} = \frac{M_j}{\|\mathbf{x}_i - \mathbf{x}_j\|^2 + \epsilon^2}
+    \end{equation}
+    where $\epsilon$ is a gravitational softening length preventing singularity at near-zero distance.
+\end{enumerate}
+
+\subsection{2. Stochastic Transition Matrix \& PageRank Power Iteration}
+Normalize row sums to construct the column-stochastic transition matrix $\mathbf{P}$:
+\begin{equation}
+P_{ij} = \frac{W_{ij}}{\sum_{k} W_{ik}}
+\end{equation}
+With damping factor $d \in (0.85, 0.90)$, the PageRank vector $\mathbf{r} \in \mathbb{R}^N$ satisfies the stationary distribution:
+\begin{equation}
+\mathbf{r} = d \mathbf{P}^T \mathbf{r} + \frac{1 - d}{N} \mathbf{1}
+\end{equation}
+Computed via power iteration in under 10 iterations: $\mathbf{r}^{(t+1)} = d \mathbf{P}^T \mathbf{r}^{(t)} + \frac{1 - d}{N} \mathbf{1}$.
+
+\section{Node Sizing Models in the 3D Visualizer}
+
+Once centrality scores $r_i$ and true physical diameters $D_{\text{phys}, i}$ (in kpc) are known, node radius in 3D WebGL can be rendered using three alternative visual mappings:
+
+\subsection{Model A: Pure Physical Size Scaling}
+Nodes directly reflect the galaxy's true spatial diameter computed via angular diameter distance:
+\begin{equation}
+R_i = R_{\min} + (R_{\max} - R_{\min}) \cdot \left(\frac{D_{\text{phys}, i} - D_{\min}}{D_{\max} - D_{\min}}\right)^{\gamma}
+\end{equation}
+where $\gamma \approx 0.5$ (square-root scaling) prevents massive 40~kpc disks from completely eclipsing 1~kpc primeval clumps.
+
+\subsection{Model B: Gravitational PageRank Hub Sizing}
+Nodes scale with graph centrality, immediately highlighting cluster core anchors:
+\begin{equation}
+R_i = R_{\min} + (R_{\max} - R_{\min}) \cdot \log_{10}(1 + \beta \cdot r_i)
+\end{equation}
+Cluster hubs receive prominent glowing halos, while dwarfs fade to delicate points.
+
+\subsection{Model C: Network Filament Wireframe Rendering}
+In addition to node sizing, edges $(i, j)$ with weight $W_{ij} > \tau$ are rendered as translucent 3D lines, visually revealing the filaments of the cosmic web connecting satellite nodes to cluster hubs.
+
+\section{Available Input Fields in hudf\_processed.csv}
+
+All data required to compute this graph is already available in the project catalog:
+\begin{itemize}[noitemsep]
+    \item \textbf{Spatial Coordinates:} \texttt{vx, vy, vz} (or \texttt{ra, dec, dist\_mpc}) for 3D distance calculations.
+    \item \textbf{Mass Proxy:} Optical magnitude \texttt{mag\_f775w} ($M \propto 10^{-0.4 \cdot \text{mag}}$) or multi-band flux.
+    \item \textbf{Physical Diameter:} \texttt{d\_phys\_kpc} (ranging from $1.1\text{ kpc}$ to $40.4\text{ kpc}$).
+    \item \textbf{Cluster Membership:} \texttt{cluster} (DBSCAN cluster IDs already partitioned).
+\end{itemize}
+
+\end{document}
